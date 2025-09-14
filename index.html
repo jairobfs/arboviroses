@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Arboviroses</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A single-page dashboard design is used to facilitate learning and comparison. A primary navigation allows users to select a specific arbovirus (Dengue, Zika, Chikungunya, Yellow Fever), which dynamically updates the main content area. This content is organized into thematic sections (Overview, Transmission, Symptoms, etc.) for clarity. This task-oriented approach (learning about a specific disease) is more intuitive than a linear report. A dedicated "Comparative Analysis" section with a radar chart allows for direct comparison, addressing the user's need for a structured, hierarchical learning tool. -->
+    <!-- Visualization & Content Choices: Report Info: Symptom profiles for 4 diseases -> Goal: Compare -> Viz/Presentation Method: Radar Chart -> Interaction: Hover tooltips for details -> Justification: Radar chart provides an immediate, multi-axial visual comparison of symptom severity/frequency, which is more effective for learning than separate lists or bar charts. Library/Method: Chart.js (Canvas). Report Info: Transmission cycle -> Goal: Organize/Inform -> Viz/Presentation Method: HTML/CSS Flowchart Diagram -> Interaction: Static visual aid -> Justification: A simple visual diagram is easier to understand than a block of text, created without SVG/Mermaid to adhere to constraints. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F4;
+            color: #44403C;
+        }
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .nav-btn.active {
+            background-color: #A16207;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+                max-height: 500px;
+            }
+        }
+        .flowchart-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            border: 2px solid #D6D3D1;
+            border-radius: 0.5rem;
+            background-color: #FAFAF9;
+            min-height: 100px;
+        }
+        .flowchart-arrow {
+            font-size: 2rem;
+            color: #A16207;
+            margin: 0 0.5rem;
+            transform: rotate(90deg);
+        }
+         @media (min-width: 768px) {
+            .flowchart-arrow {
+                transform: rotate(0deg);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <h1 class="text-4xl font-bold text-stone-800">Guia Interativo de Arboviroses</h1>
+            <p class="mt-2 text-lg text-stone-600">Explore e compare as principais doenças transmitidas por mosquitos.</p>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-stone-100/80 backdrop-blur-md z-10 py-4 shadow-md">
+        <div id="nav-container" class="container mx-auto px-4 flex flex-wrap justify-center gap-2 md:gap-4">
+            <button data-target="visao-geral" class="nav-btn active text-sm md:text-base font-semibold px-4 py-2 rounded-full bg-white text-stone-700 shadow-sm hover:bg-yellow-600 hover:text-white">Visão Geral</button>
+            <button data-target="dengue" class="nav-btn text-sm md:text-base font-semibold px-4 py-2 rounded-full bg-white text-stone-700 shadow-sm hover:bg-yellow-600 hover:text-white">Dengue</button>
+            <button data-target="zika" class="nav-btn text-sm md:text-base font-semibold px-4 py-2 rounded-full bg-white text-stone-700 shadow-sm hover:bg-yellow-600 hover:text-white">Zika</button>
+            <button data-target="chikungunya" class="nav-btn text-sm md:text-base font-semibold px-4 py-2 rounded-full bg-white text-stone-700 shadow-sm hover:bg-yellow-600 hover:text-white">Chikungunya</button>
+            <button data-target="febre-amarela" class="nav-btn text-sm md:text-base font-semibold px-4 py-2 rounded-full bg-white text-stone-700 shadow-sm hover:bg-yellow-600 hover:text-white">Febre Amarela</button>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <!-- Visão Geral Section -->
+        <section id="visao-geral" class="content-section active">
+            <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">O que são Arboviroses?</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Arboviroses são doenças causadas por vírus transmitidos por artrópodes, que são animais invertebrados como insetos e aracnídeos. No contexto brasileiro e global, os mosquitos são os vetores mais importantes, especialmente o <strong>Aedes aegypti</strong>. Este painel interativo foca nas quatro arboviroses de maior impacto na saúde pública: Dengue, Zika, Chikungunya e Febre Amarela. Utilize a navegação acima para aprender sobre cada uma delas individualmente ou explore a análise comparativa abaixo para entender suas semelhanças e diferenças.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 text-center">Análise Comparativa dos Sintomas</h2>
+                <p class="text-stone-700 leading-relaxed text-center mb-6">
+                    Embora compartilhem sintomas iniciais semelhantes, a intensidade e frequência de cada um varia significativamente entre as doenças. O gráfico abaixo ilustra o perfil sintomático típico de cada arbovirose, ajudando na diferenciação clínica inicial. Passe o mouse sobre os pontos para ver os detalhes.
+                </p>
+                <div class="chart-container">
+                    <canvas id="symptomsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Content Sections -->
+        <div id="dynamic-content"></div>
+
+    </main>
+    
+    <footer class="bg-white mt-12 py-6 border-t border-stone-200">
+        <div class="container mx-auto px-4 text-center text-stone-500">
+            <p>&copy; 2025 Guia Interativo de Arboviroses. Conteúdo para fins educacionais.</p>
+            <p class="text-sm mt-1">Baseado em informações do Ministério da Saúde do Brasil e da Organização Mundial da Saúde (OMS).</p>
+        </div>
+    </footer>
+
+<script>
+    const arbovirusData = {
+        dengue: {
+            title: "Dengue",
+            agent: "Vírus da Dengue (DENV) com 4 sorotipos.",
+            vector: "Principalmente o Aedes aegypti.",
+            overview: "É a arbovirose urbana mais prevalente no mundo. A infecção por um sorotipo gera imunidade permanente para ele, mas uma segunda infecção por outro sorotipo aumenta o risco de formas graves.",
+            symptoms: [
+                { name: "Febre Alta", description: "Início súbito, geralmente 39-40°C." },
+                { name: "Dor de Cabeça", description: "Intensa, especialmente atrás dos olhos (retro-orbital)." },
+                { name: "Dores Musculares e Articulares", description: "Muito intensas, conhecidas como 'febre quebra-ossos'." },
+                { name: "Manchas na Pele (Exantema)", description: "Presentes em cerca de 50% dos casos, surgem após o 3º dia." },
+                { name: "Sangramentos Leves", description: "Gengiva, nariz. Sinais de alarme para formas graves." },
+                { name: "Fadiga", description: "Extrema." }
+            ],
+            diagnosis: "O diagnóstico inicial é clínico. A confirmação é feita por exames de sangue (sorologia para IgM/IgG, NS1) ou PCR.",
+            treatment: "Não há tratamento específico. Recomenda-se repouso, hidratação intensa e medicamentos sintomáticos (paracetamol ou dipirona). Anti-inflamatórios e AAS são contraindicados pelo risco de hemorragia.",
+            prognosis: "A maioria dos casos é leve e se resolve em até 10 dias. Formas graves (Dengue Hemorrágica ou com Complicações) exigem hospitalização e podem ser fatais se não tratadas adequadamente."
+        },
+        zika: {
+            title: "Zika Vírus",
+            agent: "Zika Vírus (ZIKV).",
+            vector: "Principalmente o Aedes aegypti.",
+            overview: "Geralmente causa um quadro clínico mais brando que a Dengue. A principal preocupação é a sua associação com a microcefalia em bebês de mães infectadas durante a gestação e com a Síndrome de Guillain-Barré.",
+            symptoms: [
+                { name: "Febre Baixa ou Ausente", description: "Menos intensa que na Dengue." },
+                { name: "Manchas na Pele (Exantema)", description: "Muito comum e pruriginoso (causa coceira), geralmente o primeiro sintoma." },
+                { name: "Conjuntivite", description: "Hiperemia conjuntival (olhos vermelhos) sem secreção." },
+                { name: "Dores Articulares", description: "Leves a moderadas, principalmente em mãos e pés." },
+                { name: "Dor de Cabeça", description: "Leve." },
+                { name: "Inchaço", description: "Pequenos edemas em articulações." }
+            ],
+            diagnosis: "Clínico, com confirmação por PCR em sangue ou urina. A sorologia pode ter reação cruzada com o vírus da Dengue.",
+            treatment: "Sintomático, com foco em aliviar a dor, febre e coceira. Repouso e hidratação são importantes.",
+            prognosis: "Excelente na maioria dos casos, com recuperação em até 7 dias. As complicações neurológicas (microcefalia congênita e Guillain-Barré) são raras, mas muito graves."
+        },
+        chikungunya: {
+            title: "Febre Chikungunya",
+            agent: "Vírus Chikungunya (CHIKV).",
+            vector: "Aedes aegypti e Aedes albopictus.",
+            overview: "O nome significa 'aqueles que se dobram' em um dialeto africano, referindo-se à postura curvada dos pacientes devido à dor articular intensa, que é o sintoma mais característico da doença.",
+            symptoms: [
+                { name: "Febre Alta", description: "Início súbito e alta." },
+                { name: "Dor Articular Intensa", description: "Sintoma predominante, poliarticular (várias articulações), simétrica e muitas vezes incapacitante. Pode se tornar crônica." },
+                { name: "Inchaço nas Articulações", description: "Comum, acompanhando a dor." },
+                { name: "Manchas na Pele (Exantema)", description: "Frequente, pode aparecer no início." },
+                { name: "Dor de Cabeça", description: "Moderada." },
+                { name: "Dores Musculares", description: "Presentes, mas ofuscadas pela dor articular." }
+            ],
+            diagnosis: "Clínico (especialmente a dor articular característica) e confirmado por sorologia (IgM/IgG) ou PCR.",
+            treatment: "Focado no alívio da dor com analgésicos e anti-inflamatórios. Na fase crônica, pode ser necessário acompanhamento reumatológico e fisioterapia.",
+            prognosis: "A fase aguda dura de 7 a 10 dias. O grande problema é a cronificação da dor articular, que pode persistir por meses ou anos em uma parcela dos pacientes, causando grande impacto na qualidade de vida."
+        },
+        'febre-amarela': {
+            title: "Febre Amarela",
+            agent: "Vírus da Febre Amarela.",
+            vector: "Ciclo silvestre (mosquitos Haemagogus e Sabethes) e ciclo urbano (Aedes aegypti). O Brasil erradicou o ciclo urbano desde 1942.",
+            overview: "É uma doença infecciosa grave, dividida em ciclos de transmissão: silvestre e urbano. A vacinação é a forma mais eficaz de prevenção e está disponível no SUS.",
+            symptoms: [
+                { name: "Fase Aguda (Inicial)", description: "Febre alta, calafrios, dor de cabeça, dores musculares, náuseas e vômitos." },
+                { name: "Fase de Remissão", description: "A febre e os sintomas diminuem, dando uma falsa sensação de melhora (dura horas a um dia)." },
+                { name: "Fase Tóxica (Forma Grave)", description: "Ocorre em 15% dos casos. A febre retorna, com icterícia (pele e olhos amarelados), dor abdominal, vômitos com aspecto de 'borra de café' (hemorragia digestiva), e falência de múltiplos órgãos (fígado, rins)." },
+            ],
+            diagnosis: "Suspeita clínica e epidemiológica. Confirmação por exames laboratoriais (PCR, sorologia, análise de tecido hepático).",
+            treatment: "Não há tratamento específico. O tratamento é de suporte, em ambiente hospitalar (UTI para casos graves), visando controlar os sintomas e as complicações como insuficiência hepática e renal.",
+            prognosis: "Formas leves têm bom prognóstico. Nas formas graves, a letalidade é alta, podendo chegar a 50%. A vacina é altamente eficaz e segura."
+        }
+    };
+    
+    function createVirusHTML(virusId) {
+        const data = arbovirusData[virusId];
+        if (!data) return '';
+
+        const symptomsHTML = data.symptoms.map(symptom => `
+            <div class="bg-stone-50 p-3 rounded-md border border-stone-200">
+                <p class="font-semibold text-stone-800">${symptom.name}</p>
+                <p class="text-sm text-stone-600">${symptom.description}</p>
+            </div>
+        `).join('');
+
+        return `
+        <section id="${virusId}" class="content-section space-y-8">
+            <div class="text-center bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-stone-800">${data.title}</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b-2 border-yellow-500 pb-2">Visão Geral</h3>
+                    <p class="text-stone-700 mb-4"><strong>Agente Etiológico:</strong> ${data.agent}</p>
+                    <p class="text-stone-700 mb-4"><strong>Vetor Principal:</strong> ${data.vector}</p>
+                    <p class="text-stone-700 leading-relaxed">${data.overview}</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b-2 border-yellow-500 pb-2">Ciclo de Transmissão</h3>
+                    <div class="flex flex-col md:flex-row items-center justify-around h-full space-y-4 md:space-y-0 md:space-x-4">
+                        <div class="flowchart-step"><span>🦟<br>Mosquito Infectado Pica Pessoa Saudável</span></div>
+                        <div class="flowchart-arrow">➜</div>
+                        <div class="flowchart-step"><span>🧑‍⚕️<br>Pessoa Fica Doente (Período Virêmico)</span></div>
+                        <div class="flowchart-arrow">➜</div>
+                        <div class="flowchart-step"><span>🦟<br>Mosquito Saudável Pica Pessoa Doente</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-xl font-bold text-stone-800 mb-4 border-b-2 border-yellow-500 pb-2">Quadro Clínico e Sintomas</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${symptomsHTML}
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b-2 border-yellow-500 pb-2">Diagnóstico e Tratamento</h3>
+                    <p class="font-semibold text-stone-800">Diagnóstico:</p>
+                    <p class="text-stone-700 mb-4 leading-relaxed">${data.diagnosis}</p>
+                    <p class="font-semibold text-stone-800">Tratamento:</p>
+                    <p class="text-stone-700 leading-relaxed">${data.treatment}</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b-2 border-yellow-500 pb-2">Prognóstico e Complicações</h3>
+                    <p class="text-stone-700 leading-relaxed">${data.prognosis}</p>
+                </div>
+            </div>
+        </section>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const navContainer = document.getElementById('nav-container');
+        const dynamicContentContainer = document.getElementById('dynamic-content');
+        const sections = document.querySelectorAll('.content-section');
+
+        const virusIds = ['dengue', 'zika', 'chikungunya', 'febre-amarela'];
+        virusIds.forEach(id => {
+            dynamicContentContainer.innerHTML += createVirusHTML(id);
+        });
+
+        const allSections = document.querySelectorAll('.content-section');
+
+        navContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const targetId = e.target.dataset.target;
+                
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                allSections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            }
+        });
+        
+        const ctx = document.getElementById('symptomsChart').getContext('2d');
+        const symptomsChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Febre', 'Dor Articular', 'Manchas na Pele', 'Dor de Cabeça', 'Hemorragia', 'Comp. Neurológico'],
+                datasets: [
+                    {
+                        label: 'Dengue',
+                        data: [9, 7, 5, 8, 6, 2],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(239, 68, 68, 1)'
+                    },
+                    {
+                        label: 'Zika',
+                        data: [4, 6, 9, 5, 1, 8],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)'
+                    },
+                    {
+                        label: 'Chikungunya',
+                        data: [9, 10, 6, 6, 1, 3],
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)'
+                    },
+                     {
+                        label: 'Febre Amarela (grave)',
+                        data: [9, 3, 2, 7, 9, 4],
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(245, 158, 11, 1)'
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 10,
+                        ticks: {
+                            stepSize: 2,
+                            backdropColor: 'rgba(255, 255, 255, 0.75)'
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += `Intensidade ${context.raw}`;
+                                return label;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
